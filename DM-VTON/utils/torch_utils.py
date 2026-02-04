@@ -1,6 +1,7 @@
 import os
 
 import torch
+import numpy.core.multiarray
 
 
 # def select_device(device='', batch_size=0):
@@ -38,7 +39,12 @@ def select_device(device='', batch_size=0):
 
 
 def get_ckpt(ckpt_path):
-    ckpt = torch.load(ckpt_path, map_location='cpu') if ckpt_path else None
+    if not ckpt_path:
+        return None
+    # Use safe_globals context manager to allow numpy.core.multiarray.scalar
+    # This is needed for PyTorch 2.6+ compatibility with older checkpoints
+    with torch.serialization.safe_globals([numpy.core.multiarray.scalar]):
+        ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=False)
     return ckpt
 
 

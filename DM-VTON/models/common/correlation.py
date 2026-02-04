@@ -9,7 +9,10 @@ Should you be making use or modify this particular implementation, please acknow
 import math
 import re
 
-import cupy
+try:
+    import cupy
+except ImportError:
+    cupy = None
 import torch
 
 kernel_Correlation_rearrange = '''
@@ -290,8 +293,10 @@ def cupy_kernel(strFunction, objVariables):
 # end
 
 
-@cupy.memoize(for_each_device=True)
+@cupy.memoize(for_each_device=True) if cupy is not None else lambda x: x
 def cupy_launch(strFunction, strKernel):
+    if cupy is None:
+        raise RuntimeError("CuPy is not installed. Please install CuPy to use this model.")
     return cupy.cuda.compile_with_cache(strKernel).get_function(strFunction)
 
 
